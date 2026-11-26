@@ -1,0 +1,20 @@
+- name: Install and configure Jenkins
+  hosts: servers
+  become: true
+ 
+  tasks:
+    - name: Install Java
+      ansible.builtin.apt:
+        name: openjdk-21-jre
+        state: present
+ 
+    - name: Start Jenkins and enable it on boot
+      ansible.builtin.service:
+        name: jenkins
+        state: started
+        enabled: true
+ 
+    - name: Wait for Jenkins on port 8080
+      ansible.builtin.wait_for:
+        port: 8080
+        timeout: 60
