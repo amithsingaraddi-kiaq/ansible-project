@@ -1,0 +1,20 @@
+- name: Install SonarQube
+  hosts: servers
+  become: true
+ 
+  tasks:
+    - name: Set memory setting for SonarQube
+      ansible.builtin.shell: |
+        echo "vm.max_map_count=262144" > /etc/sysctl.d/99-sonarqube.conf
+        sysctl -w vm.max_map_count=262144
+      changed_when: false
+ 
+    - name: Run SonarQube in Docker
+      ansible.builtin.shell: |
+        docker start sonarqube || docker run -d --name sonarqube --restart unless-stopped -p 9000:9000 sonarqube:community
+      changed_when: false
+ 
+    - name: Wait for SonarQube on port 9000
+      ansible.builtin.wait_for:
+        port: 9000
+        timeout: 300
