@@ -1,0 +1,24 @@
+- name: Install Harbor Registry
+  hosts: servers
+  become: true
+ 
+  tasks:
+    - name: Download and unpack Harbor
+      ansible.builtin.shell: |
+        set -e
+        wget -q -O /opt/harbor.tgz https://github.com/goharbor/harbor/releases/download/v2.15.0/harbor-offline-installer-v2.15.0.tgz
+        tar -xzf /opt/harbor.tgz -C /opt
+      args:
+        creates: /opt/harbor/install.sh
+ 
+    - name: Configure and start Harbor on port 8081
+      ansible.builtin.shell: |
+        set -e
+        cp harbor.yml.tmpl harbor.yml
+        sed -i 's/^hostname:.*/hostname: localhost/' harbor.yml
+        sed -i 's/^  port: 80$/  port: 8081/' harbor.yml
+        sed -i '/^https:/,/private_key:/ s/^/#/' harbor.yml
+        ./install.sh
+      args:
+        chdir: /opt/harbor
+        creates: /data/database
