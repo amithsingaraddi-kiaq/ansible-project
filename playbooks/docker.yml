@@ -1,0 +1,39 @@
+- name: Install Docker and Docker Compose
+  hosts: servers
+  become: true
+ 
+  tasks:
+    - name: Check if Docker is already installed
+      ansible.builtin.command: docker --version
+      register: docker_check
+      failed_when: false
+      changed_when: false
+ 
+    - name: Install Docker and Compose (only if missing)
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+        state: present
+        update_cache: true
+      when: docker_check.rc != 0
+ 
+    - name: Start Docker and enable it on boot
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+ 
+    - name: Add my user to the docker group
+      ansible.builtin.user:
+        name: "{{ ansible_user }}"
+        groups: docker
+        append: true
+ 
+    - name: Show Docker version
+      ansible.builtin.command: docker --version
+      changed_when: false
+ 
+    - name: Show Compose version
+      ansible.builtin.command: docker compose version
+      changed_when: false
